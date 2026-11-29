@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr" data-mode="auto" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plateforme E02 · Nord-Kivu 3</title>
+  <meta name="description" content="Plateforme de traitement des fichiers E02 par Emmanuel Binen, Nord-Kivu 3.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f7fc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f56c4'/%3E%3Crect x='7' y='9' width='18' height='4' rx='2' fill='%23fcc419'/%3E%3Crect x='7' y='15' width='18' height='4' rx='2' fill='%23fff'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23e03a44'/%3E%3C/svg%3E">
+
+  <!-- Le thème est chargé tout de suite pour éviter un flash blanc -->
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="fond" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+  <div class="bande" aria-hidden="true"></div>
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a class="marque" href="./" aria-label="Plateforme E02, accueil">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="marque-texte"><strong>E02</strong><small>Nord-Kivu 3</small></span>
+      </a>
+
+      <div class="theme" role="group" aria-label="Thème d'affichage">
+        <button type="button" class="theme-btn" data-mode="auto" aria-pressed="true" aria-label="Automatique">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+          <span>Auto</span>
+        </button>
+        <button type="button" class="theme-btn" data-mode="light" aria-pressed="false" aria-label="Clair">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span>Clair</span>
+        </button>
+        <button type="button" class="theme-btn" data-mode="dark" aria-pressed="false" aria-label="Sombre">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span>Sombre</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteneur principal">
+
+    <!-- Accueil -->
+    <section class="hero apparait">
+      <span class="puce">Nord-Kivu 3</span>
+      <h1>Plateforme de traitement des <span class="mot-cle">fichiers E02</span></h1>
+      <p class="chapo">Chargez votre classeur Excel, choisissez les vérifications à effectuer et obtenez la liste des anomalies à corriger.</p>
+      <p class="auteur">Conçue par <strong>Emmanuel Binen</strong></p>
+    </section>
+
+    <!-- Étape 1 : fichier -->
+    <section class="carte apparait" style="--d:.1s" aria-labelledby="t1">
+      <h2 class="etape-titre" id="t1"><span class="num">1</span>Votre fichier</h2>
+
+      <label class="zone" id="zone">
+        <input type="file" id="champ-fichier" class="sr-only"
+               accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <svg class="zone-icone" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Choisir un fichier</strong>
+        <span>ou glissez-le ici · Excel (.xlsx)</span>
+      </label>
+
+      <div class="fichier-info" id="fichier-info" hidden>
+        <span class="fichier-icone" aria-hidden="true">XLSX</span>
+        <div class="fichier-texte">
+          <strong id="fichier-nom"></strong>
+          <small id="fichier-taille"></small>
+        </div>
+        <button type="button" class="btn-lien" id="fichier-retirer">Retirer</button>
+      </div>
+
+      <p class="message-erreur" id="fichier-erreur" role="alert" hidden></p>
+    </section>
+
+    <!-- Étape 2 : vérifications -->
+    <section class="carte apparait" style="--d:.2s" aria-labelledby="t2">
+      <div class="etape-entete">
+        <h2 class="etape-titre" id="t2"><span class="num">2</span>Vérifications</h2>
+        <div class="etape-actions">
+          <span class="compteur" id="compteur" aria-live="polite"></span>
+          <button type="button" class="btn-lien" id="tout-cocher">Tout décocher</button>
+        </div>
+      </div>
+
+      <div class="grille">
+
+        <label class="controle c-blue">
+          <input type="checkbox" name="controle" value="doublons" class="sr-only" checked>
+          <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="controle-texte">
+            <strong>Doublons de candidats</strong>
+            <small>Un même candidat repris dans plusieurs écoles ou options.</small>
+          </span>
+        </label>
+
+        <label class="controle c-yellow">
+          <input type="checkbox" name="controle" value="codes" class="sr-only" checked>
+          <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="controle-texte">
+            <strong>Codes d'établissement</strong>
+            <small>Deux établissements qui portent le même code.</small>
+          </span>
+        </label>
+
+        <label class="controle c-red">
+          <input type="checkbox" name="controle" value="option" class="sr-only" checked>
+          <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="controle-texte">
+            <strong>Option incorrecte</strong>
+            <small>Établissement placé dans une feuille qui ne correspond pas à son code option.</small>
+          </span>
+        </label>
+
+        <label class="controle c-blue">
+          <input type="checkbox" name="controle" value="entetes" class="sr-only" checked>
+          <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="controle-texte">
+            <strong>En-têtes incomplets</strong>
+            <small>Codes manquants ou nom d'établissement absent.</small>
+          </span>
+        </label>
+
+        <label class="controle c-yellow">
+          <input type="checkbox" name="controle" value="sexe" class="sr-only" checked>
+          <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="controle-texte">
+            <strong>Sexe manquant</strong>
+            <small>Candidats dont le sexe n'est pas renseigné.</small>
+          </span>
+        </label>
+
+        <label class="controle c-red">
+          <input type="checkbox" name="controle" value="dates" class="sr-only" checked>
+          <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="controle-texte">
+            <strong>Dates de naissance</strong>
+            <small>Format, date existante et âge minimum de 16 ans.</small>
+          </span>
+        </label>
+
+      </div>
+    </section>
+
+    <!-- Étape 3 : lancer -->
+    <section class="carte apparait" style="--d:.3s" aria-labelledby="t3">
+      <h2 class="etape-titre" id="t3"><span class="num">3</span>Lancer le traitement</h2>
+
+      <button type="button" class="btn btn-primaire" id="lancer" disabled>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Lancer la vérification
+      </button>
+
+      <div class="progression" id="progression" hidden>
+        <div class="progression-barre" id="progression-barre"></div>
+      </div>
+
+      <p class="statut" id="statut" role="status" hidden></p>
+    </section>
+
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>Plateforme E02 · Nord-Kivu 3 · conçue par Joel · © <span id="annee">2026</span></p>
+      <p class="pied-note">Vos fichiers sont traités sur votre appareil et ne sont envoyés à aucun serveur.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
