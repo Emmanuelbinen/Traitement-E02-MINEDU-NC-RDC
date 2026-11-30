@@ -16,6 +16,12 @@
 <body>
 
   <div class="fond" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
+  <!-- Canvas de l'eau : couvre TOUTE la page, au-dessus du contenu, sans bloquer les clics.
+       Le style est ici (et non dans le CSS) pour qu'il ne puisse jamais créer de vide dans la page. -->
+  <canvas id="eau" aria-hidden="true"
+          style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:50;pointer-events:none"></canvas>
+
   <div class="bande" aria-hidden="true"></div>
 
   <header class="entete">
@@ -47,7 +53,7 @@
     <!-- Accueil -->
     <section class="hero apparait">
       <span class="puce">Nord-Kivu 3</span>
-      <h1>Plateforme de traitement des <span class="mot-cle">fichiers E02</span></h1>
+      <h1 id="titre">Plateforme de traitement des <span class="mot-cle">fichiers E02</span></h1>
       <p class="chapo">Chargez votre classeur Excel, choisissez les vérifications à effectuer et obtenez la liste des anomalies à corriger.</p>
       <p class="auteur">Conçue par <strong>Emmanuel Binen</strong></p>
     </section>
@@ -154,8 +160,15 @@
         Lancer la vérification
       </button>
 
-      <div class="progression" id="progression" hidden>
-        <div class="progression-barre" id="progression-barre"></div>
+      <div class="progression" id="progression" data-etape="bleu" hidden>
+        <div class="progression-entete">
+          <span class="progression-libelle" id="progression-libelle">Préparation…</span>
+          <strong class="progression-pct" id="progression-pct">0&nbsp;%</strong>
+        </div>
+        <div class="progression-piste" id="progression-piste" role="progressbar"
+             aria-label="Progression du traitement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progression-barre"></div>
+        </div>
       </div>
 
       <p class="statut" id="statut" role="status" hidden></p>
@@ -165,11 +178,13 @@
 
   <footer class="pied">
     <div class="conteneur">
-      <p>Plateforme E02 · Nord-Kivu 3 · conçue par Joel · © <span id="annee">2026</span></p>
+      <p>Plateforme E02 · Nord-Kivu 3 · conçue par Emmanuel Binen · © <span id="annee">2026</span></p>
       <p class="pied-note">Vos fichiers sont traités sur votre appareil et ne sont envoyés à aucun serveur.</p>
     </div>
   </footer>
 
-  <script src="js/app.js" defer></script>
+  <script src="js/app.js?v=3" defer></script>
+  <script src="js/effets.js?v=3" defer></script>
+  <script src="js/fond.js?v=3" defer></script>
 </body>
 </html>

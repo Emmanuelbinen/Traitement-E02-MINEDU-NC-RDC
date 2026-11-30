@@ -167,12 +167,53 @@ button { font: inherit; }
 .auteur { margin-top: 8px; font-size: .9rem; color: var(--muted); }
 .auteur strong { color: var(--primary); }
 
-/* Cartes */
+/* Curseur de saisie du titre */
+.curseur {
+  display: inline-block; width: 3px; height: .88em; margin-left: 3px;
+  vertical-align: -.08em; border-radius: 2px; background: var(--accent);
+  animation: clignote 1s steps(1) infinite;
+}
+.curseur.actif { animation: none; }
+
+/* =========================================================
+   BOÎTES : verre, fond tricolore animé, halo qui suit la souris
+   ========================================================= */
+.carte, .controle, .zone {
+  position: relative; overflow: hidden; isolation: isolate;
+}
+
 .carte {
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: var(--shadow); padding: 20px;
   transition: background .3s ease, border-color .3s ease;
 }
+
+/* Lumières bleue, jaune et rouge qui dérivent lentement */
+.carte::before {
+  content: ""; position: absolute; inset: -30%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--blue-500)   22%, transparent), transparent 38%),
+    radial-gradient(circle at 80% 22%, color-mix(in srgb, var(--yellow-400) 20%, transparent), transparent 36%),
+    radial-gradient(circle at 58% 84%, color-mix(in srgb, var(--red-500)    18%, transparent), transparent 40%);
+  animation: derive 16s ease-in-out infinite alternate;
+}
+.carte:nth-child(3)::before { animation-delay: -5s; }
+.carte:nth-child(4)::before { animation-delay: -10s; }
+
+/* Halo tricolore autour du curseur (position fournie par effets.js) */
+.carte::after, .controle::after, .zone::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--blue-500)   26%, transparent) 0,
+    color-mix(in srgb, var(--yellow-400) 20%, transparent) 38%,
+    color-mix(in srgb, var(--red-500)    15%, transparent) 70%,
+    transparent 100%);
+}
+.carte:hover::after, .controle:hover::after, .zone:hover::after { opacity: 1; }
+
 .etape-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .etape-titre { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
 .num {
@@ -226,10 +267,10 @@ button { font: inherit; }
 
 .controle {
   --c: var(--primary); --on-c: var(--on-primary);
-  position: relative; display: flex; align-items: flex-start; gap: 12px;
+  display: flex; align-items: flex-start; gap: 12px;
   padding: 14px 14px 14px 16px; cursor: pointer;
   border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 12px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
   transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
 }
 .c-blue   { --c: var(--primary); --on-c: var(--on-primary); }
@@ -237,7 +278,7 @@ button { font: inherit; }
 .c-red    { --c: var(--danger);  --on-c: #ffffff; }
 
 .controle:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.controle:has(input:checked) { background: color-mix(in srgb, var(--c) 9%, var(--surface)); border-color: var(--c); }
+.controle:has(input:checked) { background: color-mix(in srgb, var(--c) 12%, transparent); border-color: var(--c); }
 
 .coche {
   display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-top: 1px;
@@ -257,7 +298,7 @@ input:focus-visible + .coche { box-shadow: 0 0 0 4px var(--ring); }
 .controle-texte small { color: var(--muted); font-size: .85rem; line-height: 1.4; }
 
 /* =========================================================
-   BOUTONS / PROGRESSION / STATUT
+   BOUTONS
    ========================================================= */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -278,13 +319,59 @@ input:focus-visible + .coche { box-shadow: 0 0 0 4px var(--ring); }
 #fichier-retirer { color: var(--danger); }
 #fichier-retirer:hover { background: var(--danger-soft); }
 
-.progression { margin-top: 14px; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+/* =========================================================
+   PROGRESSION : pourcentage + barre bleu -> jaune -> rouge
+   ========================================================= */
+.progression {
+  --p: 1;                          /* avancement (1 à 100), fourni par app.js */
+  --couleur: var(--primary);
+  margin-top: 16px;
+  animation: entrer .3s ease both;
+}
+.progression[data-etape="bleu"]  { --couleur: var(--primary); }
+.progression[data-etape="jaune"] { --couleur: var(--accent); }
+.progression[data-etape="rouge"] { --couleur: var(--danger); }
+
+.progression-entete {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;
+}
+.progression-libelle { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .92rem; }
+.progression-libelle::before {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--couleur);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--couleur) 28%, transparent);
+  transition: background .5s ease, box-shadow .5s ease;
+}
+.progression-pct {
+  font-size: 1.7rem; font-weight: 800; line-height: 1; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.progression-piste {
+  position: relative; height: 16px; border-radius: 999px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
 .progression-barre {
-  height: 100%; width: 0; border-radius: inherit;
-  background: repeating-linear-gradient(45deg, var(--accent) 0 12px, color-mix(in srgb, var(--accent) 70%, #fff) 12px 24px);
-  background-size: 34px 34px; animation: defiler 1s linear infinite;
+  position: relative; height: 100%; width: calc(var(--p) * 1%);
+  border-radius: inherit; overflow: hidden;
   transition: width .15s linear;
 }
+/* Le dégradé garde la largeur de la piste : plus la barre avance, plus elle révèle de couleurs */
+.progression-barre::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: calc(10000% / var(--p));
+  background: linear-gradient(90deg,
+    var(--blue-600) 0%, var(--blue-400) 22%,
+    var(--yellow-400) 40%, var(--yellow-300) 58%,
+    var(--red-500) 78%, var(--red-600) 100%);
+}
+/* Rayures qui défilent */
+.progression-barre::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0 8px, transparent 8px 16px);
+  background-size: 22.6px 22.6px;
+  animation: defiler .8s linear infinite;
+}
+.progression.fini .progression-barre::after { animation: none; opacity: 0; }
 
 .statut {
   margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: .92rem;
@@ -314,7 +401,12 @@ input:focus-visible + .coche { box-shadow: 0 0 0 4px var(--ring); }
 @keyframes flotter  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.08); } }
 @keyframes rebond   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes pulse    { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
-@keyframes defiler  { to { background-position: 34px 0; } }
+@keyframes defiler  { to { background-position: 22.6px 0; } }
+@keyframes clignote { 50% { opacity: 0; } }
+@keyframes derive {
+  from { transform: translate3d(-7%, -5%, 0) scale(1); }
+  to   { transform: translate3d(7%, 5%, 0) scale(1.12); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

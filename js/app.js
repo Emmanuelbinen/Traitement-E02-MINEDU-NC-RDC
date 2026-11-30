@@ -43,7 +43,9 @@
 
   var btnLancer = $("#lancer");
   var progression = $("#progression");
-  var barre = $("#progression-barre");
+  var pctEl = $("#progression-pct");
+  var libelleEl = $("#progression-libelle");
+  var piste = $("#progression-piste");
   var statut = $("#statut");
 
   /* ---------- Outils ---------- */
@@ -72,12 +74,28 @@
   function effacerStatut() {
     statut.hidden = true;
     progression.hidden = true;
-    barre.style.width = "0%";
+    progression.style.setProperty("--p", 1);
   }
 
-  function definirProgression(pct) {
+  function definirProgression(pct, libelle) {
+    pct = Math.max(0, Math.min(100, pct));
+    var arrondi = Math.round(pct);
+
     progression.hidden = false;
-    barre.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    progression.style.setProperty("--p", Math.max(1, pct));
+    pctEl.textContent = arrondi + "\u00A0%";
+    piste.setAttribute("aria-valuenow", arrondi);
+
+    // Les trois couleurs suivent l'avancement : bleu, jaune puis rouge
+    progression.setAttribute("data-etape", pct < 34 ? "bleu" : pct < 67 ? "jaune" : "rouge");
+    progression.classList.toggle("fini", pct >= 100);
+
+    libelleEl.textContent = libelle || (
+      pct >= 100 ? "Terminé" :
+      pct < 30   ? "Lecture du classeur…" :
+      pct < 85   ? "Analyse des vérifications…" :
+                   "Préparation des résultats…"
+    );
   }
 
   /* ---------- Fichier ---------- */
@@ -175,11 +193,12 @@
 
     var pct = 0;
     btnLancer.disabled = true;
+    statut.hidden = true;
     definirProgression(0);
-    afficherStatut("Démonstration de l'interface en cours…", "");
+    progression.scrollIntoView({ behavior: "smooth", block: "center" });
 
     minuteur = setInterval(function () {
-      pct += 5;
+      pct += 1;
       definirProgression(pct);
       if (pct >= 100) {
         clearInterval(minuteur);
