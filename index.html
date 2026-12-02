@@ -61,6 +61,7 @@
     <!-- Étape 1 : fichier -->
     <section class="carte apparait" style="--d:.1s" aria-labelledby="t1">
       <h2 class="etape-titre" id="t1"><span class="num">1</span>Votre fichier</h2>
+            <p class="moteur" id="moteur" data-etat="chargement" role="status">Moteur Python : démarrage…</p>
 
       <label class="zone" id="zone">
         <input type="file" id="champ-fichier" class="sr-only"
@@ -174,6 +175,23 @@
       <p class="statut" id="statut" role="status" hidden></p>
     </section>
 
+        <!-- Étape 4 : résultats -->
+    <section class="carte apparait" id="resultats" aria-labelledby="t4" hidden>
+      <div class="etape-entete">
+        <h2 class="etape-titre" id="t4"><span class="num">4</span>Résultats</h2>
+        <span class="compteur" id="resultats-info"></span>
+      </div>
+
+      <div class="resultats-grille" id="resultats-grille"></div>
+
+      <ul class="avertissements" id="avertissements" hidden></ul>
+
+      <a class="btn btn-primaire btn-telecharger" id="telecharger" href="#" download="Resultats.xlsx">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+        Télécharger les résultats (.xlsx)
+      </a>
+    </section>
+
   </main>
 
   <footer class="pied">
@@ -183,8 +201,8 @@
     </div>
   </footer>
 
-  <script src="js/app.js?v=3" defer></script>
-  <script src="js/effets.js?v=3" defer></script>
-  <script src="js/fond.js?v=3" defer></script>
+  <script src="js/app.js?v=4" defer></script>
+  <script src="js/effets.js?v=4" defer></script>
+  <script src="js/fond.js?v=4" defer></script>
 </body>
 </html>
